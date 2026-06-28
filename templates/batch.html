@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Batch Q&A{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Batch Q&A from Excel</h1>
+  <p>Process all questions in an Excel file against a PDF document</p>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('batch') }}" id="batchForm">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="excel_doc_id">Excel File (Questions)</label>
+        <select id="excel_doc_id" name="excel_doc_id" required>
+          <option value="">— Select Excel file —</option>
+          {% for doc in excel_docs %}
+            <option value="{{ doc.id }}">{{ doc.original_name }}</option>
+          {% endfor %}
+        </select>
+        {% if not excel_docs %}
+          <p class="form-hint">⚠️ No Excel files. <a href="{{ url_for('upload') }}">Upload one.</a></p>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label for="pdf_doc_id">PDF Document (Reference)</label>
+        <select id="pdf_doc_id" name="pdf_doc_id" required>
+          <option value="">— Select PDF document —</option>
+          {% for doc in pdf_docs %}
+            <option value="{{ doc.id }}">{{ doc.original_name }} ({{ doc.page_count }} pages)</option>
+          {% endfor %}
+        </select>
+        {% if not pdf_docs %}
+          <p class="form-hint">⚠️ No PDF files. <a href="{{ url_for('upload') }}">Upload one.</a></p>
+        {% endif %}
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary"
+            {% if not excel_docs or not pdf_docs %}disabled{% endif %}>
+      ⚡ Process All Questions
+    </button>
+  </form>
+</div>
+
+{% if results %}
+<div class="card">
+  <div class="card-header">
+    <h2>Results — {{ results | length }} Questions Processed</h2>
+  </div>
+
+  {% for r in results %}
+  <div class="answer-card batch-answer">
+    <div class="answer-header">
+      <span class="q-num">Q{{ loop.index }}</span>
+      <div class="confidence-badge {% if r.confidence >= 70 %}conf-high{% elif r.confidence >= 40 %}conf-medium{% else %}conf-low{% endif %}">
+        {{ r.confidence }}% confidence
+      </div>
+    </div>
+
+    <div class="answer-question"><strong>Q:</strong> {{ r.question }}</div>
+    <div class="answer-text">{{ r.answer }}</div>
+
+    <div class="answer-source">
+      <span>📄 {{ r.source_doc }}</span>
+      {% if r.pages %}<span>📖 Pages: {{ r.pages | join(', ') }}</span>{% endif %}
+    </div>
+
+    <div class="confidence-bar-wrap">
+      <div class="confidence-bar" style="width: {{ r.confidence }}%"></div>
+    </div>
+
+    <div class="feedback-row">
+      <form method="POST" action="{{ url_for('submit_feedback', answer_id=r.answer_id) }}" style="display:inline">
+        <input type="hidden" name="is_correct" value="true" />
+        <input type="hidden" name="next" value="{{ url_for('batch') }}" />
+        <button type="submit" class="btn btn-success btn-sm">✓ Correct</button>
+      </form>
+      <button class="btn btn-warning btn-sm" onclick="toggleEdit('b{{ r.answer_id }}')">✎ Edit</button>
+    </div>
+
+    <div class="edit-answer-form hidden" id="editFormb{{ r.answer_id }}">
+      <form method="POST" action="{{ url_for('submit_feedback', answer_id=r.answer_id) }}">
+        <input type="hidden" name="is_correct" value="false" />
+        <input type="hidden" name="next" value="{{ url_for('batch') }}" />
+        <textarea name="edited_answer" rows="3" class="edit-textarea">{{ r.answer }}</textarea>
+        <button type="submit" class="btn btn-primary btn-sm">Save Edit</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+function toggleEdit(id) {
+  document.getElementById('editForm' + id).classList.toggle('hidden');
+}
+document.getElementById('batchForm').addEventListener('submit', function() {
+  const btn = this.querySelector('button[type=submit]');
+  btn.textContent = '⏳ Processing… this may take a while';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

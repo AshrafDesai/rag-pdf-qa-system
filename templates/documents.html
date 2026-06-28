@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Documents</h1>
+  <a href="{{ url_for('upload') }}" class="btn btn-primary">+ Upload New</a>
+</div>
+
+{% if docs %}
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Type</th>
+        <th>Size</th>
+        <th>Pages</th>
+        <th>Chunks</th>
+        <th>Status</th>
+        <th>Uploaded</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs %}
+      <tr>
+        <td>
+          <span>{% if doc.file_type == 'pdf' %}📕{% else %}📊{% endif %}</span>
+          {{ doc.original_name }}
+        </td>
+        <td><span class="badge badge-type">{{ doc.file_type.upper() }}</span></td>
+        <td>{{ (doc.file_size / 1024) | round(1) }} KB</td>
+        <td>{{ doc.page_count or '—' }}</td>
+        <td>{{ doc.chunk_count or '—' }}</td>
+        <td><span class="badge badge-{{ doc.status }}">{{ doc.status }}</span></td>
+        <td>{{ doc.uploaded_at.strftime('%d %b %Y') }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('delete_document', doc_id=doc.id) }}"
+                onsubmit="return confirm('Delete this document?')">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty-state-card">
+  <div class="empty-icon">📂</div>
+  <h2>No documents yet</h2>
+  <p>Upload a PDF or Excel file to get started.</p>
+  <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Document</a>
+</div>
+{% endif %}
+{% endblock %}

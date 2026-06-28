@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LLM Q&A{% endblock %} — DocBot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="navbar">
+  <a class="nav-brand" href="{{ url_for('dashboard') }}">🤖 DocBot</a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint=='dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('upload') }}" class="{% if request.endpoint=='upload' %}active{% endif %}">Upload</a>
+    <a href="{{ url_for('documents') }}" class="{% if request.endpoint=='documents' %}active{% endif %}">Documents</a>
+    <a href="{{ url_for('ask') }}" class="{% if request.endpoint=='ask' %}active{% endif %}">Ask</a>
+    <a href="{{ url_for('batch') }}" class="{% if request.endpoint=='batch' %}active{% endif %}">Batch Q&A</a>
+    <a href="{{ url_for('history') }}" class="{% if request.endpoint=='history' %}active{% endif %}">History</a>
+    <span class="nav-user">👤 {{ current_user.username }}</span>
+    <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

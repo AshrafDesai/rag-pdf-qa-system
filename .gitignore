@@ -1,0 +1,164 @@
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+pythonenv*
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ============================================
+# Flask / Web App
+# ============================================
+instance/
+.webassets-cache
+.env
+.flaskenv
+*.log
+*.pid
+
+# ============================================
+# Database Files (IMPORTANT - Prevent SQL Server files)
+# ============================================
+*.mdf
+*.ldf
+*.bak
+*.sqlite
+*.db
+*.db3
+*.sdf
+*.mdb
+*.accdb
+*.sqlite3
+
+# ============================================
+# Uploaded Files (Prevent user uploads)
+# ============================================
+uploads/
+*.pdf
+*.xls
+*.xlsx
+!uploads/.gitkeep
+
+# ============================================
+# Vector Database / Embeddings (Prevent large files)
+# ============================================
+embeddings/
+chroma/
+*.chroma
+*.hnsw
+*.faiss
+
+# ============================================
+# IDE / Editor Files
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.suo
+*.user
+*.sln.docstates
+
+# ============================================
+# OS Generated
+# ============================================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+*.pid
+
+# ============================================
+# Secrets / Keys
+# ============================================
+.env.local
+.env.*.local
+*.key
+*.pem
+*.crt
+*.p12
+secrets.json
+credentials.json
+config.local.py
+
+# ============================================
+# Temporary Files
+# ============================================
+tmp/
+temp/
+*.tmp
+*.temp
+*.cache
+
+# ============================================
+# Jupyter Notebooks (if any)
+# ============================================
+.ipynb_checkpoints/
+*.ipynb
+
+# ============================================
+# Docker (if using)
+# ============================================
+docker-compose.override.yml
+.dockerignore
+
+# ============================================
+# Testing
+# ============================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+*.cover
+*.test
+
+# ============================================
+# Distribution / Packaging
+# ============================================
+*.whl
+*.tar.gz
+*.zip
+*.rar
+
+# ============================================
+# Ollama Local Models (Prevent downloading large models)
+# ============================================
+ollama/
+.ollama/
+~/.ollama/
+
+# ============================================
+# Node (if any frontend build)
+# ============================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ============================================
+# My personal files
+# ============================================
+personal/
+test/
+samples/
+*.sample

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Q&A History</h1>
+  <p>All questions asked and answers generated</p>
+</div>
+
+{% if questions.items %}
+<div class="card">
+  {% for q in questions.items %}
+  <div class="history-item">
+    <div class="history-meta">
+      <span class="badge badge-{{ q.source_type }}">{{ q.source_type }}</span>
+      <span class="history-date">{{ q.asked_at.strftime('%d %b %Y, %H:%M') }}</span>
+    </div>
+
+    <div class="history-question">
+      <strong>Q:</strong> {{ q.question_text }}
+    </div>
+
+    {% for answer in q.answers %}
+    <div class="history-answer">
+      <div class="answer-header">
+        <span><strong>A:</strong></span>
+        <div class="confidence-badge {% if answer.confidence_score >= 70 %}conf-high{% elif answer.confidence_score >= 40 %}conf-medium{% else %}conf-low{% endif %}">
+          {{ answer.confidence_score }}% confidence
+        </div>
+      </div>
+
+      <div class="answer-text-small">{{ answer.answer_text }}</div>
+
+      <div class="answer-source">
+        {% if answer.source_document %}
+          <span>📄 {{ answer.source_document }}</span>
+        {% endif %}
+        {% if answer.source_pages %}
+          <span>📖 Pages: {{ answer.source_pages }}</span>
+        {% endif %}
+      </div>
+
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" style="width: {{ answer.confidence_score }}%"></div>
+      </div>
+
+      {% if answer.feedbacks %}
+        {% for fb in answer.feedbacks %}
+          <div class="feedback-tag {% if fb.is_correct %}feedback-correct{% else %}feedback-edited{% endif %}">
+            {% if fb.is_correct %}✓ Marked Correct{% else %}✎ Edited{% endif %}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="feedback-row">
+        <form method="POST" action="{{ url_for('submit_feedback', answer_id=answer.id) }}" style="display:inline">
+          <input type="hidden" name="is_correct" value="true" />
+          <button type="submit" class="btn btn-success btn-sm">✓ Correct</button>
+        </form>
+        <button class="btn btn-warning btn-sm" onclick="toggleEdit('h{{ answer.id }}')">✎ Edit</button>
+      </div>
+
+      <div class="edit-answer-form hidden" id="editFormh{{ answer.id }}">
+        <form method="POST" action="{{ url_for('submit_feedback', answer_id=answer.id) }}">
+          <input type="hidden" name="is_correct" value="false" />
+          <textarea name="edited_answer" rows="3" class="edit-textarea">{{ answer.answer_text }}</textarea>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if questions.has_prev %}
+    <a href="{{ url_for('history', page=questions.prev_num) }}" class="btn btn-sm">← Previous</a>
+  {% endif %}
+  <span>Page {{ questions.page }} of {{ questions.pages }}</span>
+  {% if questions.has_next %}
+    <a href="{{ url_for('history', page=questions.next_num) }}" class="btn btn-sm">Next →</a>
+  {% endif %}
+</div>
+
+{% else %}
+<div class="card empty-state-card">
+  <div class="empty-icon">📋</div>
+  <h2>No history yet</h2>
+  <p>Ask a question to get started.</p>
+  <a href="{{ url_for('ask') }}" class="btn btn-primary">Ask a Question</a>
+</div>
+{% endif %}
+
+<script>
+function toggleEdit(id) {
+  document.getElementById('editForm' + id).classList.toggle('hidden');
+}
+</script>
+{% endblock %}

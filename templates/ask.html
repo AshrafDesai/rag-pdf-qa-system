@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Ask a Question{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Ask a Question</h1>
+  <p>Select a document and ask anything about its contents</p>
+</div>
+
+<div class="two-col-ask">
+  <div class="card ask-form-card">
+    <form method="POST" action="{{ url_for('ask') }}" id="askForm">
+      <div class="form-group">
+        <label for="document_id">Select Document</label>
+        <select id="document_id" name="document_id" required>
+          <option value="">— Choose a PDF document —</option>
+          {% for doc in docs %}
+            <option value="{{ doc.id }}">{{ doc.original_name }} ({{ doc.page_count }} pages)</option>
+          {% endfor %}
+        </select>
+        {% if not docs %}
+          <p class="form-hint">⚠️ No PDF documents available. <a href="{{ url_for('upload') }}">Upload one first.</a></p>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label for="question">Your Question</label>
+        <textarea id="question" name="question" rows="4" required
+                  placeholder="e.g. What are the key findings of this document?">{{ request.form.get('question', '') }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" {% if not docs %}disabled{% endif %}>
+        🔍 Get Answer
+      </button>
+    </form>
+  </div>
+
+  <div class="ask-result-area">
+    {% if result %}
+    <div class="answer-card">
+      <div class="answer-header">
+        <h3>Answer</h3>
+        <div class="confidence-badge {% if result.confidence >= 70 %}conf-high{% elif result.confidence >= 40 %}conf-medium{% else %}conf-low{% endif %}">
+          {{ result.confidence }}% confidence
+        </div>
+      </div>
+
+      <div class="answer-question">
+        <strong>Q:</strong> {{ result.question }}
+      </div>
+
+      <div class="answer-text">
+        {{ result.answer }}
+      </div>
+
+      <div class="answer-source">
+        <span>📄 {{ result.source_doc }}</span>
+        {% if result.pages %}
+          <span>📖 Pages: {{ result.pages | join(', ') }}</span>
+        {% endif %}
+      </div>
+
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" style="width: {{ result.confidence }}%"></div>
+      </div>
+
+      <div class="feedback-row">
+        <strong>Was this answer correct?</strong>
+        <form method="POST" action="{{ url_for('submit_feedback', answer_id=result.answer_id) }}" style="display:inline">
+          <input type="hidden" name="is_correct" value="true" />
+          <input type="hidden" name="next" value="{{ url_for('ask') }}" />
+          <button type="submit" class="btn btn-success btn-sm">✓ Correct</button>
+        </form>
+        <button class="btn btn-warning btn-sm" onclick="toggleEdit({{ result.answer_id }})">✎ Edit</button>
+      </div>
+
+      <div class="edit-answer-form hidden" id="editForm{{ result.answer_id }}">
+        <form method="POST" action="{{ url_for('submit_feedback', answer_id=result.answer_id) }}">
+          <input type="hidden" name="is_correct" value="false" />
+          <input type="hidden" name="next" value="{{ url_for('ask') }}" />
+          <textarea name="edited_answer" rows="4" class="edit-textarea">{{ result.answer }}</textarea>
+          <button type="submit" class="btn btn-primary btn-sm">Save Edit</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="placeholder-card">
+      <div class="placeholder-icon">💡</div>
+      <p>Your answer will appear here</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function toggleEdit(id) {
+  const el = document.getElementById('editForm' + id);
+  el.classList.toggle('hidden');
+}
+document.getElementById('askForm').addEventListener('submit', function() {
+  this.querySelector('button[type=submit]').textContent = '⏳ Thinking…';
+  this.querySelector('button[type=submit]').disabled = true;
+});
+</script>
+{% endblock %}
